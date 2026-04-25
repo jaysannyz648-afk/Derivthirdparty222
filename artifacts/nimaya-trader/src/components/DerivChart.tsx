@@ -204,8 +204,6 @@ const DerivChart: React.FC<DerivChartProps> = ({
 
     return (
         <div style={{ width: '100%', height }} dir='ltr'>
-            {/* Portal node required by SmartChart for dropdowns/modals */}
-            <div id='modal_root' />
 
             <SmartChart
                 id='nimaya-chart'
