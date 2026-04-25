@@ -1,5 +1,6 @@
 import { createRoot } from "react-dom/client";
-import * as ReactDOM from "react-dom";
+import * as ReactDOMNs from "react-dom";
+import ReactDOMDefault from "react-dom";
 import App from "./App";
 import "./index.css";
 
@@ -37,17 +38,33 @@ function findHostNode(fiber: FiberLike | null | undefined): Element | null {
   }
   return null;
 }
-const reactDomAny = ReactDOM as unknown as Record<string, unknown>;
-if (typeof reactDomAny.findDOMNode !== "function") {
-  reactDomAny.findDOMNode = (component: ReactInstance | Element | null) => {
-    if (component == null) return null;
-    if (isElement(component)) return component;
-    const fiber =
-      (component as ReactInstance)._reactInternals ||
-      (component as ReactInstance)._reactInternalFiber;
-    return findHostNode(fiber);
-  };
+const findDOMNodePolyfill = (
+  component: ReactInstance | Element | null,
+): Element | null => {
+  if (component == null) return null;
+  if (isElement(component)) return component;
+  const fiber =
+    (component as ReactInstance)._reactInternals ||
+    (component as ReactInstance)._reactInternalFiber;
+  return findHostNode(fiber);
+};
+// Patch every shape consumers may import: the ESM namespace, the CJS-interop
+// default export, and (defensively) any nested `default` chain. The deriv
+// chart bundle reaches in via `react_dom.default.findDOMNode`, so the default
+// object is the one that actually has to expose the function.
+function patchTarget(target: unknown) {
+  if (!target || typeof target !== "object") return;
+  const t = target as Record<string, unknown>;
+  if (typeof t.findDOMNode !== "function") {
+    try {
+      t.findDOMNode = findDOMNodePolyfill;
+    } catch {}
+  }
 }
+patchTarget(ReactDOMNs);
+patchTarget(ReactDOMDefault);
+patchTarget((ReactDOMNs as { default?: unknown }).default);
+patchTarget((ReactDOMDefault as unknown as { default?: unknown }).default);
 
 // Suppress noisy Deriv SmartChart promise rejections caused by the Flutter
 // chart engine probing assets before their proper paths are registered.
