@@ -1,7 +1,16 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import DerivAPIBasic from '@deriv/deriv-api/dist/DerivAPIBasic';
-import { ChartMode, ChartTitle, DrawTools, Share, SmartChart, StudyLegend, ToolbarWidget, Views } from '@deriv/deriv-charts';
+import { ChartMode, ChartTitle, DrawTools, Share, SmartChart, StudyLegend, ToolbarWidget, Views, setSmartChartsPublicPath } from '@deriv/deriv-charts';
 import '@deriv/deriv-charts/dist/smartcharts.css';
+
+// SmartCharts is a webpack bundle that lazy-loads its own chunks (chart
+// adapter, language packs, etc.) at runtime. When bundled into our Vite app,
+// webpack's automatic publicPath detection is broken because there's no
+// matching <script> tag — chunks then resolve relative to the current route
+// (e.g. "/charts/foo.smartcharts.js") and 404 against the SPA fallback,
+// returning index.html and breaking the chart. Our predev script symlinks the
+// chunk files under public/, so they're served from the site root.
+setSmartChartsPublicPath('/');
 import { getStoredSymbol, setStoredSymbol, subscribeSymbol } from '@/lib/symbolStore';
 import { PREFERRED_ORDER } from '@/hooks/useDerivWS';
 

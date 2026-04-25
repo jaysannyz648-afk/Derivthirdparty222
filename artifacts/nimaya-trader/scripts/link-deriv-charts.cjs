@@ -84,6 +84,34 @@ if (fs.existsSync(chartSrc)) {
     `_flutter.loader.load({serviceWorkerSettings:{serviceWorkerVersion:"${swVersion}",serviceWorkerUrl:"/chart/flutter_service_worker.js?v="},config:{entryPointBaseUrl:"/chart/",canvasKitBaseUrl:"https://www.gstatic.com/flutter-canvaskit/${engineRev}/"}});`,
   );
   fs.writeFileSync(path.join(chartDst, "flutter_bootstrap.js"), patched);
+
+  // The Flutter chart adapter calls initializeEngine with assetBase:"/", so
+  // Flutter will fetch its asset manifest, fonts and canvaskit relative to
+  // the site root (e.g. /assets/AssetManifest.json, /canvaskit/canvaskit.js)
+  // regardless of what entryPointBaseUrl says. Mirror the chart subdirs and
+  // a few key files at the root so those requests resolve correctly instead
+  // of falling through to the SPA index.html (which yields the well-known
+  // "Unexpected token '<' ... is not valid JSON" FormatException).
+  const ROOT_MIRROR = [
+    "assets",
+    "canvaskit",
+    "main.dart.js",
+    "flutter.js",
+    "flutter_service_worker.js",
+    "manifest.json",
+    "version.json",
+    "favicon.png",
+  ];
+  for (const name of ROOT_MIRROR) {
+    const src = path.join(chartSrc, name);
+    if (!fs.existsSync(src)) continue;
+    const dst = path.join(publicDir, name);
+    try {
+      symlink(src, dst);
+    } catch (err) {
+      console.warn(`[link-deriv-charts] failed root-mirror ${name}:`, err.message);
+    }
+  }
 }
 
 console.log("[link-deriv-charts] linked deriv-charts assets into public/");
