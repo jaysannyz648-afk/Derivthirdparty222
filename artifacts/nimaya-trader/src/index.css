@@ -338,3 +338,27 @@
     padding: 15px;
   }
 }
+
+/* ----- Deriv SmartChart layout overrides ----- */
+
+/* Push the chart's vertical toolbar (chart-mode, indicators, draw, share, save)
+   down so it doesn't sit underneath / overlap the market title pill. */
+.smartcharts .cq-top-ui-widgets .sc-toolbar-widget,
+.smartcharts .sc-toolbar-widget {
+  margin-top: 56px !important;
+}
+
+/* Stabilize the chart title pill so the per-tick price update doesn't
+   resize/reflow the pill (and any open market dropdown anchored to it).
+   Reserve a fixed minimum width for the symbol info column and the price
+   row so digit changes never shift the layout up/down. */
+.cq-chart-title .cq-symbol-select-btn .cq-symbol-info {
+  min-width: 16rem !important;
+}
+.cq-chart-title .cq-symbol-select-btn .cq-chart-price,
+.cq-chart-title .cq-symbol-select-btn .cq-symbol {
+  min-height: 24px;
+  min-width: 11rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
