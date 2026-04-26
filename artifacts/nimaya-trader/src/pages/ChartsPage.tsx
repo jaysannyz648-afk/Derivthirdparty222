@@ -31,16 +31,19 @@ export default function ChartsPage() {
             href="/"
             style={{
               fontSize: 14,
-              color: "#374151",
+              color: "#1f2937",
               fontWeight: 600,
               textDecoration: "none",
-              padding: "6px 10px",
+              padding: "8px 14px",
               borderRadius: 8,
-              border: "1px solid #e6e8ec",
-              background: "#ffffff",
+              border: "1px solid #c7d2fe",
+              background: "#eef2ff",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 6,
             }}
           >
-            ← Nimaya Trader
+            ← Back to Main View
           </Link>
           <h2 style={{ fontSize: 18, margin: 0, color: "#111827", fontWeight: 700 }}>
             Charts
