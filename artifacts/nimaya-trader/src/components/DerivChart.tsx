@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import DerivAPIBasic from '@deriv/deriv-api/dist/DerivAPIBasic';
-import { ChartMode, ChartTitle, DrawTools, Share, SmartChart, StudyLegend, ToolbarWidget, Views, setSmartChartsPublicPath } from '@deriv/deriv-charts';
+import { ChartTitle, SmartChart, setSmartChartsPublicPath } from '@deriv/deriv-charts';
 import '@deriv/deriv-charts/dist/smartcharts.css';
+import ChartTypesModal, { CHART_TYPES, INTERVALS } from './ChartTypesModal';
 
 // SmartCharts is a webpack bundle that lazy-loads its own chunks (chart
 // adapter, language packs, etc.) at runtime. When bundled into our Vite app,
@@ -50,6 +51,15 @@ const DerivChart: React.FC<DerivChartProps> = ({
     const [symbol, setSymbol] = useState<string>(() => getStoredSymbol() || defaultSymbol);
     const [chartType, setChartType] = useState<string>(defaultChartType);
     const [granularity, setGranularity] = useState<number>(defaultGranularity);
+    const [typesModalOpen, setTypesModalOpen] = useState(false);
+
+    const activeChartType = CHART_TYPES.find((c) => c.id === chartType) ?? CHART_TYPES[0];
+    const activeInterval = INTERVALS.find((i) => i.granularity === granularity) ?? INTERVALS[0];
+    const intervalShortLabel = activeInterval.label
+        .replace(/ minutes?/i, 'm')
+        .replace(/ hours?/i, 'h')
+        .replace(/ day/i, 'd')
+        .replace(/ tick/i, 'T');
     // Keyed by JSON.stringify(request) so we can reverse-lookup on forget.
     const subscriptionsRef = useRef<Record<string, { unsubscribe?: () => void }>>({});
 
@@ -217,7 +227,65 @@ const DerivChart: React.FC<DerivChartProps> = ({
     }
 
     return (
-        <div style={{ width: '100%', height }} dir='ltr'>
+        <div style={{ width: '100%', height, position: 'relative' }} dir='ltr'>
+            <button
+                type='button'
+                onClick={() => setTypesModalOpen(true)}
+                aria-label='Open chart types'
+                title='Chart types'
+                style={{
+                    position: 'absolute',
+                    top: 12,
+                    left: 12,
+                    zIndex: 50,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    padding: '8px 12px',
+                    borderRadius: 10,
+                    background: '#ffffff',
+                    border: '1px solid #e6e8ec',
+                    boxShadow: '0 4px 14px rgba(15,23,42,0.10)',
+                    cursor: 'pointer',
+                    fontFamily: 'Inter, "Segoe UI", sans-serif',
+                    fontSize: 13,
+                    fontWeight: 600,
+                    color: '#111827',
+                }}
+            >
+                <span style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
+                    {activeChartType.icon}
+                    <span
+                        style={{
+                            position: 'absolute',
+                            top: -4,
+                            left: -2,
+                            fontSize: 9,
+                            fontWeight: 800,
+                            color: '#667eea',
+                            background: '#eef2ff',
+                            borderRadius: 4,
+                            padding: '0 3px',
+                            lineHeight: '12px',
+                        }}
+                    >
+                        {intervalShortLabel}
+                    </span>
+                </span>
+                <span>{activeChartType.label}</span>
+                <svg width='12' height='12' viewBox='0 0 12 12' fill='none' style={{ marginLeft: 2 }}>
+                    <path d='M3 4.5 L6 7.5 L9 4.5' stroke='#6b7280' strokeWidth='1.6' strokeLinecap='round' strokeLinejoin='round' />
+                </svg>
+            </button>
+
+            <ChartTypesModal
+                open={typesModalOpen}
+                chartType={chartType}
+                granularity={granularity}
+                onChartType={(id) => setChartType(id)}
+                onGranularity={(g) => setGranularity(g)}
+                onClose={() => setTypesModalOpen(false)}
+            />
 
             <SmartChart
                 id='nimaya-chart'
@@ -226,31 +294,7 @@ const DerivChart: React.FC<DerivChartProps> = ({
                 chartControlsWidgets={null}
                 enabledChartFooter={false}
                 chartStatusListener={() => {}}
-                toolbarWidget={() => (
-                    <ToolbarWidget position={isMobile ? 'bottom' : 'top'}>
-                        <ChartMode
-                            portalNodeId='modal_root'
-                            onChartType={setChartType}
-                            onGranularity={setGranularity}
-                        />
-                        {!isMobile && (
-                            <>
-                                <StudyLegend
-                                    portalNodeId='modal_root'
-                                    searchInputClassName='data-hj-whitelist'
-                                />
-                                <Views
-                                    portalNodeId='modal_root'
-                                    onChartType={setChartType}
-                                    onGranularity={setGranularity}
-                                    searchInputClassName='data-hj-whitelist'
-                                />
-                                <DrawTools portalNodeId='modal_root' />
-                                <Share portalNodeId='modal_root' />
-                            </>
-                        )}
-                    </ToolbarWidget>
-                )}
+                toolbarWidget={() => null}
                 chartType={chartType}
                 isMobile={isMobile}
                 enabledNavigationWidget={!isMobile}

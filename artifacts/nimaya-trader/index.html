@@ -11,18 +11,11 @@
   </head>
   <body>
     <div id="root"></div>
-    <!--
-      Portal target for SmartCharts popups (chart-type modal, indicator search,
-      views, draw tools, share). Must be a full-viewport, fixed positioning
-      context so the absolutely-positioned modal inside it lands centered over
-      the chart instead of at body 0,0. pointer-events:none on the wrapper so
-      it never blocks the page when no modal is open; SmartCharts re-enables
-      pointer events on the modal itself.
-    -->
-    <div
-      id="modal_root"
-      style="position: fixed; inset: 0; z-index: 9999; pointer-events: none;"
-    ></div>
+    <!-- Portal target for SmartCharts popups (chart types, indicators, views,
+         draw, share). Kept as a bare div like Deriv's own demo so SmartCharts'
+         JS-driven positioning math (which measures the toolbar button rect and
+         writes inline top/left on the dialog) works as designed. -->
+    <div id="modal_root"></div>
     <script>
       // Suppress benign FormatException warnings emitted by the embedded
       // Flutter chart adapter so they don't trigger the Vite runtime-error
