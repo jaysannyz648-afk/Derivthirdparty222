@@ -28,7 +28,7 @@ export const CHART_TYPES: ChartTypeOption[] = [
     ),
   },
   {
-    id: "candle",
+    id: "candles",
     label: "Candle",
     icon: (
       <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
@@ -40,7 +40,7 @@ export const CHART_TYPES: ChartTypeOption[] = [
     ),
   },
   {
-    id: "hollow_candle",
+    id: "hollow",
     label: "Hollow",
     icon: (
       <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
@@ -52,7 +52,7 @@ export const CHART_TYPES: ChartTypeOption[] = [
     ),
   },
   {
-    id: "colored_bar",
+    id: "ohlc",
     label: "OHLC",
     icon: (
       <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#dc2626" strokeWidth="1.6" strokeLinecap="round">
