@@ -50,8 +50,8 @@ const DerivChart: React.FC<DerivChartProps> = ({
     const [symbol, setSymbol] = useState<string>(() => getStoredSymbol() || defaultSymbol);
     const [chartType, setChartType] = useState<string>(defaultChartType);
     const [granularity, setGranularity] = useState<number>(defaultGranularity);
-    const subscriptionRef = useRef<any>(null);
-    const subscriptionIdRef = useRef<string | null>(null);
+    // Keyed by JSON.stringify(request) so we can reverse-lookup on forget.
+    const subscriptionsRef = useRef<Record<string, { unsubscribe?: () => void }>>({});
 
     const handleSymbolChange = useCallback((s: string) => {
         setSymbol(s);
@@ -136,33 +136,47 @@ const DerivChart: React.FC<DerivChartProps> = ({
     const requestSubscribe = useCallback(
         async (req: any, callback: (data: any) => void) => {
             if (!api) return;
-
-            if (subscriptionIdRef.current) {
-                await api.forget(subscriptionIdRef.current).catch(() => {});
-                subscriptionIdRef.current = null;
+            const key = JSON.stringify(req);
+            // Tear down any prior subscription with the same key first so we
+            // never have two streams writing into the same callback.
+            const prior = subscriptionsRef.current[key];
+            if (prior) {
+                try {
+                    prior.unsubscribe?.();
+                } catch {}
+                delete subscriptionsRef.current[key];
             }
-            if (subscriptionRef.current) {
-                subscriptionRef.current.unsubscribe?.();
-                subscriptionRef.current = null;
-            }
-
             try {
-                const history = await api.send(req);
-                if (history?.subscription?.id) {
-                    subscriptionIdRef.current = history.subscription.id;
-                }
-                if (history) callback(history);
-
-                if (req.subscribe === 1) {
-                    subscriptionRef.current = api.onMessage()?.subscribe(({ data }: { data: any }) => {
-                        callback(data);
-                    });
-                }
+                const stream = api.subscribe(req);
+                const sub = stream.subscribe(
+                    (response: any) => callback(response),
+                    (error: any) => {
+                        if (error?.error?.code === 'MarketIsClosed') callback([]);
+                        else callback(error);
+                    },
+                );
+                subscriptionsRef.current[key] = sub;
             } catch (e: any) {
                 if (e?.error?.code === 'MarketIsClosed') callback([]);
+                else callback(e);
             }
         },
         [api]
+    );
+
+    const requestForget = useCallback(
+        async (req: any, _callback?: (data: any) => void) => {
+            const key = JSON.stringify(req);
+            const sub = subscriptionsRef.current[key];
+            if (sub) {
+                try {
+                    sub.unsubscribe?.();
+                } catch {}
+                delete subscriptionsRef.current[key];
+            }
+            return Promise.resolve();
+        },
+        []
     );
 
     const requestForgetStream = useCallback(
@@ -242,7 +256,7 @@ const DerivChart: React.FC<DerivChartProps> = ({
                 enabledNavigationWidget={!isMobile}
                 granularity={granularity}
                 requestAPI={requestAPI}
-                requestForget={() => {}}
+                requestForget={requestForget}
                 requestForgetStream={requestForgetStream}
                 requestSubscribe={requestSubscribe}
                 settings={settings}
