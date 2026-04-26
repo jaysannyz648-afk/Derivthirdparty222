@@ -14,6 +14,28 @@ export default function ChartsPage() {
         flexDirection: "column",
       }}
     >
+      <Link
+        href="/"
+        style={{
+          position: "fixed",
+          top: 12,
+          right: 12,
+          zIndex: 10000,
+          fontSize: 13,
+          color: "#ffffff",
+          fontWeight: 700,
+          textDecoration: "none",
+          padding: "10px 16px",
+          borderRadius: 999,
+          background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+          boxShadow: "0 4px 14px rgba(102,126,234,0.45)",
+          display: "inline-flex",
+          alignItems: "center",
+          gap: 6,
+        }}
+      >
+        ← Back to Main View
+      </Link>
       <header
         style={{
           display: "flex",
