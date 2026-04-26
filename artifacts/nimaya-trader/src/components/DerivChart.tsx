@@ -17,6 +17,11 @@ import { PREFERRED_ORDER } from '@/hooks/useDerivWS';
 
 const ALLOWED_SYMBOLS = new Set<string>(PREFERRED_ORDER);
 
+const VALID_CHART_TYPES = new Set(['line', 'candles', 'hollow', 'ohlc']);
+function sanitizeChartType(t: string): string {
+    return VALID_CHART_TYPES.has(t) ? t : 'line';
+}
+
 const APP_ID = 97574;
 const SERVER_URL = 'ws.derivws.com';
 const LANGUAGE = 'EN';
@@ -49,7 +54,7 @@ const DerivChart: React.FC<DerivChartProps> = ({
 }) => {
     const [api, setApi] = useState<any>(null);
     const [symbol, setSymbol] = useState<string>(() => getStoredSymbol() || defaultSymbol);
-    const [chartType, setChartType] = useState<string>(defaultChartType);
+    const [chartType, setChartType] = useState<string>(() => sanitizeChartType(defaultChartType));
     const [granularity, setGranularity] = useState<number>(defaultGranularity);
     const [typesModalOpen, setTypesModalOpen] = useState(false);
 
@@ -282,7 +287,7 @@ const DerivChart: React.FC<DerivChartProps> = ({
                 open={typesModalOpen}
                 chartType={chartType}
                 granularity={granularity}
-                onChartType={(id) => setChartType(id)}
+                onChartType={(id) => setChartType(sanitizeChartType(id))}
                 onGranularity={(g) => setGranularity(g)}
                 onClose={() => setTypesModalOpen(false)}
             />
@@ -295,7 +300,7 @@ const DerivChart: React.FC<DerivChartProps> = ({
                 enabledChartFooter={false}
                 chartStatusListener={() => {}}
                 toolbarWidget={() => null}
-                chartType={chartType}
+                chartType={sanitizeChartType(chartType)}
                 isMobile={isMobile}
                 enabledNavigationWidget={!isMobile}
                 granularity={granularity}
