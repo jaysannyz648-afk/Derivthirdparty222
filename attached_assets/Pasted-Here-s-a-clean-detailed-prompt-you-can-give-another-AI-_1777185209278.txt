@@ -1,0 +1,105 @@
+Here’s a clean, detailed prompt you can give another AI (or dev tool) to implement this properly:
+
+---
+
+**Prompt:**
+
+I need you to implement a fully functional **Chart Types selector** for my trading/charting web app.
+
+### Current Issue
+
+Right now, I have a **Chart Type icon/button**, but clicking it does nothing. The default chart is set to **Area (ticks-based)**, and there is no working UI or logic to change chart types.
+
+---
+
+### Goal
+
+When the user clicks the **Chart Types icon**, a modal (popup) should appear exactly like a typical trading platform selector, allowing users to:
+
+#### 1. Select Chart Types:
+
+* Area (default)
+* Candlestick
+* Hollow Candlestick
+* OHLC (Bar chart)
+
+#### 2. Select Time Intervals:
+
+* 1 tick (default)
+* 1 min, 2 min, 3 min
+* 5 min, 10 min, 15 min, 30 min
+* 1 hour, 2 hours, 4 hours, 8 hours
+* 1 day
+
+---
+
+### Functional Requirements
+
+#### UI Behavior
+
+* Clicking the **Chart Type icon** opens a centered modal.
+* Modal includes:
+
+  * Chart type options (with icons)
+  * Time interval options
+* Highlight the currently selected chart type and interval.
+* Clicking outside the modal or on an "X" closes it.
+
+#### Chart Switching Logic
+
+* Switching chart types should dynamically update the chart without reloading the page.
+* Ensure compatibility with the charting library (e.g., TradingView, Chart.js, Lightweight Charts, etc.).
+* Map chart types correctly:
+
+  * Area → line/area series
+  * Candlestick → candlestick series
+  * Hollow → candlestick with conditional coloring (bullish hollow)
+  * OHLC → bar series
+
+#### Timeframe Logic
+
+* Changing interval updates the data resolution.
+* Ensure data is re-fetched or re-aggregated correctly based on the selected timeframe.
+
+---
+
+### Stability Requirements
+
+* No crashes or UI freezes when switching types or intervals.
+* Prevent duplicate chart instances (destroy or reuse existing chart properly).
+* Handle missing or delayed data gracefully.
+* Ensure smooth transitions between chart types.
+
+---
+
+### Code Expectations
+
+* Modular, clean, and reusable code.
+* Separate:
+
+  * UI (modal component)
+  * State management (selected chart + interval)
+  * Chart rendering logic
+* Use event listeners or state hooks appropriately (depending on framework).
+
+---
+
+### Bonus (Optional but Preferred)
+
+* Add subtle animations when opening the modal.
+* Persist user selection (localStorage or state).
+* Keyboard accessibility (ESC to close modal).
+
+---
+
+### Deliverable
+
+Provide:
+
+1. Full implementation code
+2. Any required helper functions
+3. Integration instructions (where to plug into my existing chart)
+
+---
+
+Make sure everything works smoothly without errors and the chart updates instantly when a selection is made.

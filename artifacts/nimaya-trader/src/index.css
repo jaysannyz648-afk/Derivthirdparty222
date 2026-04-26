@@ -348,6 +348,14 @@
   margin-top: 56px !important;
 }
 
+/* The portal target #modal_root is fixed full-viewport with
+   pointer-events:none so it never blocks the page when no modal is open.
+   Any direct child rendered into it (a SmartCharts modal/dropdown/dialog) must
+   re-enable pointer events so users can interact with it. */
+#modal_root > * {
+  pointer-events: auto;
+}
+
 /* Stabilize the chart title pill so the per-tick price update doesn't
    resize/reflow the pill (and any open market dropdown anchored to it).
    Reserve a fixed minimum width for the symbol info column and the price
